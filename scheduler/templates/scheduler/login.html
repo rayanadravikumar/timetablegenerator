@@ -1,0 +1,39 @@
+{% extends "scheduler/base.html" %}
+{% block title %}Login | College Timetable Generator{% endblock %}
+{% block content %}
+<div class="row justify-content-center align-items-center" style="min-height: 80vh;">
+    <div class="col-md-5 col-lg-4">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <div class="text-center mb-4">
+                    <i class="bi bi-calendar3-week text-primary fs-1"></i>
+                    <h4 class="mt-2 fw-bold">College Timetable Generator</h4>
+                    <p class="text-muted small mb-0">Sign in to manage schedules and constraints</p>
+                </div>
+                {% if form.errors %}
+                    <div class="alert alert-danger py-2 small">
+                        Invalid username or password. Please try again.
+                    </div>
+                {% endif %}
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="id_username" class="form-label">Username</label>
+                        <input type="text" name="username" id="id_username" class="form-control" required autofocus>
+                    </div>
+                    <div class="mb-3">
+                        <label for="id_password" class="form-label">Password</label>
+                        <input type="password" name="password" id="id_password" class="form-control" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-box-arrow-in-right me-1"></i>Sign In
+                    </button>
+                </form>
+                <div class="mt-3 text-center">
+                    <small class="text-muted">Demo account: <code>admin</code> / <code>admin123</code></small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

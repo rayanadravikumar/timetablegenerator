@@ -1,0 +1,84 @@
+{% extends "scheduler/base.html" %}
+{% block title %}{{ action }} {{ verbose_name }} | College Timetable Generator{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="card">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 fw-semibold">{{ action }} {{ verbose_name }}</h5>
+                <a href="{% url 'crud_list' entity %}" class="btn btn-sm btn-outline-secondary">Back to List</a>
+            </div>
+            <div class="card-body">
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger">
+                        {% for err in form.non_field_errors %}
+                            <div>{{ err }}</div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    {% for field in form %}
+                        {% if entity == "faculty" and field.name == "special_designation_name" or entity == "faculty" and field.name == "special_designation_max_weekly_hours" %}
+                        <div class="mb-3 special-designation-field" {% if not form.has_special_designation.value %}hidden{% endif %}>
+                        {% else %}
+                        <div class="mb-3">
+                        {% endif %}
+                            {% if field.field.widget.input_type == 'checkbox' and not field.field.widget.allow_multiple_selected %}
+                                <div class="form-check">
+                                    {{ field }}
+                                    <label class="form-check-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                                </div>
+                            {% elif field.field.widget.allow_multiple_selected %}
+                                <label class="form-label fw-semibold">{{ field.label }}</label>
+                                <div class="border rounded p-3 bg-light" style="max-height: 240px; overflow-y: auto;">
+                                    <div class="row g-2">
+                                        {% for choice in field %}
+                                            <div class="col-md-6">
+                                                <div class="form-check">
+                                                    {{ choice.tag }}
+                                                    <label class="form-check-label" for="{{ choice.id_for_label }}">{{ choice.choice_label }}</label>
+                                                </div>
+                                            </div>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            {% else %}
+                                <label class="form-label fw-semibold" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                                {{ field }}
+                            {% endif %}
+                            {% if field.help_text %}
+                                <div class="form-text">{{ field.help_text }}</div>
+                            {% endif %}
+                            {% for err in field.errors %}
+                                <div class="text-danger small mt-1">{{ err }}</div>
+                            {% endfor %}
+                        </div>
+                    {% endfor %}
+                    <div class="d-flex justify-content-end gap-2 mt-4">
+                        <a href="{% url 'crud_list' entity %}" class="btn btn-outline-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-primary">Save {{ verbose_name }}</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% if entity == "faculty" %}
+<script>
+    const specialDesignationToggle = document.getElementById("id_has_special_designation");
+    const specialDesignationFields = document.querySelectorAll(".special-designation-field");
+
+    function updateSpecialDesignationFields() {
+        const enabled = specialDesignationToggle.checked;
+        specialDesignationFields.forEach((field) => {
+            field.hidden = !enabled;
+            field.querySelector("input").required = enabled;
+        });
+    }
+
+    specialDesignationToggle.addEventListener("change", updateSpecialDesignationFields);
+    updateSpecialDesignationFields();
+</script>
+{% endif %}
+{% endblock %}

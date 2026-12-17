@@ -1,0 +1,168 @@
+{% extends "scheduler/base.html" %}
+{% block title %}{{ timetable.name }} | College Timetable Generator{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <div>
+        <div class="d-flex align-items-center gap-2">
+            <h2 class="fw-bold mb-0">{{ timetable.name }} (v{{ timetable.version_number }})</h2>
+            <span class="badge {% if timetable.status == 'FINAL' %}bg-success{% else %}bg-secondary{% endif %}">
+                {{ timetable.get_status_display }}
+            </span>
+        </div>
+        <p class="text-muted small mb-0">{{ timetable.semester }} &bull; {{ timetable.generation_message }}</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        {% if timetable.generation_status == 'COMPLETED' %}
+            <form method="post" action="{% url 'timetable_set_status' timetable.id %}" class="d-inline">
+                {% csrf_token %}
+                {% if timetable.status == 'DRAFT' %}
+                    <input type="hidden" name="status" value="FINAL">
+                    <button type="submit" class="btn btn-sm btn-success"><i class="bi bi-check-circle me-1"></i>Mark as Final</button>
+                {% else %}
+                    <input type="hidden" name="status" value="DRAFT">
+                    <button type="submit" class="btn btn-sm btn-outline-secondary">Revert to Draft</button>
+                {% endif %}
+            </form>
+            <a href="{% url 'export_excel' timetable.id %}" class="btn btn-sm btn-outline-success">
+                <i class="bi bi-file-earmark-excel me-1"></i>Excel
+            </a>
+            <a href="{% url 'export_pdf' timetable.id %}" class="btn btn-sm btn-outline-danger">
+                <i class="bi bi-file-earmark-pdf me-1"></i>PDF
+            </a>
+        {% endif %}
+        <a href="{% url 'timetable_list' %}" class="btn btn-sm btn-outline-secondary">All Versions</a>
+    </div>
+</div>
+
+{% if timetable.generation_status == 'PENDING' or timetable.generation_status == 'RUNNING' %}
+<div class="alert alert-warning d-flex align-items-center gap-3" id="solver-progress">
+    <div class="spinner-border spinner-border-sm" role="status"></div>
+    <div>
+        <strong>Solver is running in the background...</strong>
+        <div class="small" id="solver-msg">{{ timetable.generation_message }}</div>
+    </div>
+</div>
+{% elif timetable.generation_status == 'INFEASIBLE' or timetable.generation_status == 'FAILED' %}
+<div class="alert alert-danger">
+    <h6 class="fw-bold mb-1">Generation {{ timetable.get_generation_status_display }}</h6>
+    <pre class="mb-0 small" style="white-space: pre-wrap;">{{ timetable.generation_message }}</pre>
+</div>
+{% endif %}
+
+{% if timetable.generation_status == 'COMPLETED' %}
+<div class="card mb-3">
+    <div class="card-body py-2 d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <ul class="nav nav-pills nav-fill gap-1">
+            <li class="nav-item">
+                <a class="nav-link {% if view_mode == 'section' %}active{% endif %}" href="?view=section">By Section</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link {% if view_mode == 'faculty' %}active{% endif %}" href="?view=faculty">By Faculty</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link {% if view_mode == 'room' %}active{% endif %}" href="?view=room">By Room</a>
+            </li>
+        </ul>
+
+        <form method="get" class="d-flex align-items-center gap-2">
+            <input type="hidden" name="view" value="{{ view_mode }}">
+            <label class="small fw-semibold text-nowrap mb-0">Select {{ view_mode|title }}:</label>
+            <select name="target" class="form-select form-select-sm" onchange="this.form.submit()">
+                {% for oid, label in target_options %}
+                    <option value="{{ oid }}" {% if oid == selected_target_id %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header bg-white">
+        <h5 class="mb-0 fw-semibold">{{ view_mode|title }} Schedule: {{ selected_label }}</h5>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-bordered table-timetable mb-0">
+                {# Changed layout: time slots horizontal on top, days vertical on left #}
+                <thead class="table-dark">
+                    <tr>
+                        <th>Day / Time</th>
+                        {% for p in all_periods %}
+                            <th class="text-center {% if p.is_break %}bg-secondary{% endif %}">
+                                {{ p.label }}<br>
+                                <small class="fw-normal">{{ p.start_time|time:"H:i" }}–{{ p.end_time|time:"H:i" }}</small>
+                            </th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in grid_rows %}
+                    <tr>
+                        <td class="bg-light fw-semibold text-center">
+                            {{ row.day.name }}
+                        </td>
+                        {% for cell in row.cells %}
+                            {% if cell.period.is_break %}
+                                <td class="table-secondary text-muted fw-semibold text-center align-middle small">
+                                    BREAK
+                                </td>
+                            {% else %}
+                                <td>
+                                    {% for e in cell.entries %}
+                                    <div class="slot-card {% if e.session_type == 'LAB' %}slot-lab{% elif e.session_type == 'TUTORIAL' %}slot-tutorial{% endif %} {% if e.is_locked %}slot-locked{% endif %} mb-1">
+                                        <div class="d-flex justify-content-between align-items-start">
+                                            <strong>{{ e.allocation.course.code }}</strong>
+                                            <a href="{% url 'timetable_entry_edit' e.id %}" class="text-decoration-none small" title="Edit Entry">
+                                                <i class="bi bi-pencil-square"></i>
+                                            </a>
+                                        </div>
+                                        <div class="text-muted">{{ e.allocation.course.name|truncatechars:24 }}</div>
+                                        <div>
+                                            <span class="badge bg-light text-dark border">{{ e.session_type }}</span>
+                                            {% if e.allocation.batch %}
+                                                <span class="badge bg-secondary">{{ e.allocation.batch.name }}</span>
+                                            {% endif %}
+                                            {% if e.allocation.combined_group %}
+                                                <span class="badge bg-info text-dark">Combined</span>
+                                            {% endif %}
+                                        </div>
+                                        <div class="mt-1 small">
+                                            <i class="bi bi-person"></i> {{ e.allocation.faculty.code }}
+                                            &bull; <i class="bi bi-geo-alt"></i> {{ e.room.code }}
+                                            {% if view_mode != 'section' %}
+                                                &bull; {{ e.allocation.section.name }}
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    {% empty %}
+                                        <div class="text-center text-muted small">-</div>
+                                    {% endfor %}
+                                </td>
+                            {% endif %}
+                        {% endfor %}
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+{% if timetable.generation_status == 'PENDING' or timetable.generation_status == 'RUNNING' %}
+<script>
+setInterval(function() {
+    fetch("{% url 'timetable_status_api' timetable.id %}")
+        .then(r => r.json())
+        .then(data => {
+            document.getElementById("solver-msg").textContent = data.generation_message;
+            if (data.generation_status !== "PENDING" && data.generation_status !== "RUNNING") {
+                window.location.reload();
+            }
+        });
+}, 2000);
+</script>
+{% endif %}
+{% endblock %}

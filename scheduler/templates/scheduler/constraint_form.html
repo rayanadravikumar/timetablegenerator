@@ -1,0 +1,123 @@
+{% extends "scheduler/base.html" %}
+{% block title %}{{ action }} Constraint | College Timetable Generator{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 fw-semibold">{{ action }} Constraint</h5>
+                <a href="{% url 'constraint_list' %}" class="btn btn-sm btn-outline-secondary">Back to Constraints</a>
+            </div>
+            <div class="card-body">
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger">
+                        {% for err in form.non_field_errors %}
+                            <div>{{ err }}</div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold" for="{{ form.name.id_for_label }}">Name</label>
+                            {{ form.name }}
+                            {% for err in form.name.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold" for="{{ form.constraint_type.id_for_label }}">Constraint Type</label>
+                            {{ form.constraint_type }}
+                            {% for err in form.constraint_type.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold" for="{{ form.target_type.id_for_label }}">Target Scope</label>
+                            {{ form.target_type }}
+                        </div>
+
+                        <div class="col-md-6 target-field" id="wrap-faculty">
+                            <label class="form-label fw-semibold" for="{{ form.faculty.id_for_label }}">Faculty</label>
+                            {{ form.faculty }}
+                            {% for err in form.faculty.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+                        </div>
+                        <div class="col-md-6 target-field" id="wrap-section">
+                            <label class="form-label fw-semibold" for="{{ form.section.id_for_label }}">Section</label>
+                            {{ form.section }}
+                            {% for err in form.section.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+                        </div>
+                        <div class="col-md-6 target-field" id="wrap-course">
+                            <label class="form-label fw-semibold" for="{{ form.course.id_for_label }}">Course</label>
+                            {{ form.course }}
+                            {% for err in form.course.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+                        </div>
+                        <div class="col-md-6 target-field" id="wrap-allocation">
+                            <label class="form-label fw-semibold" for="{{ form.allocation.id_for_label }}">Allocation</label>
+                            {{ form.allocation }}
+                            {% for err in form.allocation.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+                        </div>
+                        <div class="col-md-6 target-field" id="wrap-room">
+                            <label class="form-label fw-semibold" for="{{ form.room.id_for_label }}">Room</label>
+                            {{ form.room }}
+                            {% for err in form.room.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold" for="{{ form.value.id_for_label }}">Value</label>
+                            {{ form.value }}
+                            <div class="form-text" id="value-hint">
+                                Numeric limit (e.g. 18, 4, 2) or slot preference (MORNING, AFTERNOON, or period numbers like 1,2,3).
+                            </div>
+                            {% for err in form.value.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+                        </div>
+
+                        <div class="col-md-3">
+                            <label class="form-label fw-semibold" for="{{ form.weight.id_for_label }}">Soft Weight</label>
+                            {{ form.weight }}
+                            {% for err in form.weight.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+                        </div>
+
+                        <div class="col-md-3 d-flex flex-column justify-content-end gap-2">
+                            <div class="form-check">
+                                {{ form.is_hard }}
+                                <label class="form-check-label fw-semibold" for="{{ form.is_hard.id_for_label }}">Hard Constraint</label>
+                            </div>
+                            <div class="form-check">
+                                {{ form.enabled }}
+                                <label class="form-check-label fw-semibold" for="{{ form.enabled.id_for_label }}">Enabled</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2 mt-4">
+                        <a href="{% url 'constraint_list' %}" class="btn btn-outline-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-primary">Save Constraint</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const targetSelect = document.getElementById("id_target_type");
+    const wraps = {
+        "FACULTY": document.getElementById("wrap-faculty"),
+        "SECTION": document.getElementById("wrap-section"),
+        "COURSE": document.getElementById("wrap-course"),
+        "ALLOCATION": document.getElementById("wrap-allocation"),
+        "ROOM": document.getElementById("wrap-room"),
+    };
+    function updateTargets() {
+        const val = targetSelect.value;
+        Object.entries(wraps).forEach(([key, el]) => {
+            if (el) el.style.display = (key === val) ? "block" : "none";
+        });
+    }
+    targetSelect.addEventListener("change", updateTargets);
+    updateTargets();
+});
+</script>
+{% endblock %}

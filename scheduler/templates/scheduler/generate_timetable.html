@@ -1,0 +1,109 @@
+{% extends "scheduler/base.html" %}
+{% block title %}Generate Timetable | College Timetable Generator{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold mb-0">Generate Timetable</h2>
+        <p class="text-muted small mb-0">Select sections, review active constraints, and launch CP-SAT background solving</p>
+    </div>
+</div>
+
+{% if precheck_errors %}
+<div class="alert alert-danger">
+    <h6 class="fw-bold"><i class="bi bi-exclamation-triangle-fill me-1"></i>Pre-check Errors Found</h6>
+    <p class="small mb-2">Fix these issues before running the solver:</p>
+    <ul class="mb-0">
+        {% for err in precheck_errors %}
+            <li>{{ err }}</li>
+        {% endfor %}
+    </ul>
+</div>
+{% endif %}
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="mb-0 fw-semibold">Generation Parameters</h5>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold" for="{{ form.name.id_for_label }}">Timetable Name</label>
+                        {{ form.name }}
+                        {% for err in form.name.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold" for="{{ form.semester.id_for_label }}">Semester</label>
+                        {{ form.semester }}
+                        {% for err in form.semester.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Sections to Schedule</label>
+                        <div class="border rounded p-2" style="max-height: 220px; overflow-y: auto;">
+                            {% for cb in form.sections %}
+                                <div class="form-check">
+                                    {{ cb.tag }}
+                                    <label class="form-check-label" for="{{ cb.id_for_label }}">{{ cb.choice_label }}</label>
+                                </div>
+                            {% endfor %}
+                        </div>
+                        {% for err in form.sections.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold" for="{{ form.time_limit_seconds.id_for_label }}">Solver Time Limit (seconds)</label>
+                        {{ form.time_limit_seconds }}
+                        <div class="form-text">Recommended: 15–60 seconds depending on timetable size.</div>
+                        {% for err in form.time_limit_seconds.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-cpu me-1"></i>Start Background Generation
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 fw-semibold">Active Constraints ({{ active_constraints|length }})</h5>
+                <a href="{% url 'constraint_list' %}" class="btn btn-sm btn-outline-primary">Edit Constraints</a>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-sm mb-0 align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Constraint</th>
+                                <th>Target</th>
+                                <th>Value</th>
+                                <th>Mode</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for c in active_constraints %}
+                            <tr>
+                                <td>{{ c.name }}</td>
+                                <td class="small">{{ c.target_display }}</td>
+                                <td><code>{{ c.value|default:"-" }}</code></td>
+                                <td>
+                                    {% if c.is_hard %}
+                                        <span class="badge bg-danger">Hard</span>
+                                    {% else %}
+                                        <span class="badge bg-info text-dark">Soft ({{ c.weight }})</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="4" class="text-center text-muted py-3">No user constraints enabled. Built-in rules still apply.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

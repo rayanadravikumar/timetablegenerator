@@ -1,0 +1,70 @@
+{% extends "scheduler/base.html" %}
+{% block title %}CSV Import | College Timetable Generator{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h2 class="fw-bold mb-0">CSV Bulk Import</h2>
+        <p class="text-muted small mb-0">Download a sample CSV, fill in your records, and upload to import</p>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="mb-0 fw-semibold">Upload CSV File</h5>
+            </div>
+            <div class="card-body">
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold" for="{{ form.entity_type.id_for_label }}">Data Type</label>
+                        {{ form.entity_type }}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold" for="{{ form.csv_file.id_for_label }}">CSV File</label>
+                        {{ form.csv_file }}
+                        <div class="form-text">{{ form.csv_file.help_text }}</div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-upload me-1"></i>Import CSV
+                    </button>
+                </form>
+
+                {% if import_result %}
+                <hr>
+                <div class="alert {% if import_result.errors %}alert-warning{% else %}alert-success{% endif %} mb-0">
+                    <strong>Processed {{ import_result.entity_type }}:</strong> {{ import_result.count }} record(s) saved.
+                    {% if import_result.errors %}
+                        <ul class="mt-2 mb-0 small">
+                            {% for err in import_result.errors %}
+                                <li>{{ err }}</li>
+                            {% endfor %}
+                        </ul>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="mb-0 fw-semibold">Download Sample CSV Templates</h5>
+            </div>
+            <div class="card-body">
+                <p class="small text-muted">Use these sample files to ensure column headers and formats match:</p>
+                <div class="list-group">
+                    {% for key, label in sample_entities %}
+                    <a href="{% url 'csv_sample_download' key %}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                        <span><i class="bi bi-filetype-csv me-2 text-primary"></i>{{ label }} Sample</span>
+                        <span class="badge bg-light text-dark border">Download</span>
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

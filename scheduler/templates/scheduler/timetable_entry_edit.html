@@ -1,0 +1,57 @@
+{% extends "scheduler/base.html" %}
+{% block title %}Edit Timetable Entry | College Timetable Generator{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 fw-semibold">Edit Scheduled Entry</h5>
+                <a href="{% url 'timetable_detail' entry.timetable_id %}" class="btn btn-sm btn-outline-secondary">Back to Grid</a>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-light border small mb-3">
+                    <div><strong>Course:</strong> {{ entry.allocation.course }}</div>
+                    <div><strong>Section / Batch:</strong> {{ entry.allocation.section }} {% if entry.allocation.batch %}({{ entry.allocation.batch.name }}){% endif %}</div>
+                    <div><strong>Faculty:</strong> {{ entry.allocation.faculty }}</div>
+                    <div><strong>Session Type:</strong> {{ entry.get_session_type_display }}</div>
+                </div>
+
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger">
+                        <h6 class="fw-bold">Cannot Apply Change (Hard Constraint Violation)</h6>
+                        <ul class="mb-0 small">
+                            {% for err in form.non_field_errors %}
+                                <li>{{ err }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                {% endif %}
+
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold" for="{{ form.day.id_for_label }}">Working Day</label>
+                        {{ form.day }}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold" for="{{ form.period.id_for_label }}">Teaching Period</label>
+                        {{ form.period }}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold" for="{{ form.room.id_for_label }}">Room</label>
+                        {{ form.room }}
+                    </div>
+                    <div class="form-check mb-3">
+                        {{ form.is_locked }}
+                        <label class="form-check-label" for="{{ form.is_locked.id_for_label }}">Lock Entry</label>
+                    </div>
+                    <div class="d-flex justify-content-end gap-2">
+                        <a href="{% url 'timetable_detail' entry.timetable_id %}" class="btn btn-outline-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-primary">Validate &amp; Save</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

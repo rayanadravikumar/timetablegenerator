@@ -1,0 +1,65 @@
+{% extends "scheduler/base.html" %}
+{% block title %}Timetables | College Timetable Generator{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h2 class="fw-bold mb-0">Timetable Versions</h2>
+        <p class="text-muted small mb-0">Review drafts, mark a final version, view grids, and export</p>
+    </div>
+    <a href="{% url 'generate_timetable' %}" class="btn btn-primary btn-sm">
+        <i class="bi bi-cpu me-1"></i>Generate New
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Version</th>
+                        <th>Name</th>
+                        <th>Semester</th>
+                        <th>Sections</th>
+                        <th>Status</th>
+                        <th>Generation</th>
+                        <th>Created</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for tt in timetables %}
+                    <tr>
+                        <td class="fw-bold">v{{ tt.version_number }}</td>
+                        <td>{{ tt.name }}</td>
+                        <td>{{ tt.semester }}</td>
+                        <td class="small">{{ tt.sections.count }} section(s)</td>
+                        <td>
+                            <span class="badge {% if tt.status == 'FINAL' %}bg-success{% else %}bg-secondary{% endif %}">
+                                {{ tt.get_status_display }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="badge {% if tt.generation_status == 'COMPLETED' %}bg-primary{% elif tt.generation_status == 'RUNNING' or tt.generation_status == 'PENDING' %}bg-warning text-dark{% else %}bg-danger{% endif %}">
+                                {{ tt.get_generation_status_display }}
+                            </span>
+                        </td>
+                        <td class="small text-muted">{{ tt.created_at|date:"Y-m-d H:i" }}</td>
+                        <td class="text-end text-nowrap">
+                            <a href="{% url 'timetable_detail' tt.id %}" class="btn btn-sm btn-outline-primary">View Grid</a>
+                            {% if tt.generation_status == 'COMPLETED' %}
+                                <a href="{% url 'export_excel' tt.id %}" class="btn btn-sm btn-outline-success">Excel</a>
+                                <a href="{% url 'export_pdf' tt.id %}" class="btn btn-sm btn-outline-danger">PDF</a>
+                            {% endif %}
+                            <a href="{% url 'timetable_delete' tt.id %}" class="btn btn-sm btn-outline-secondary">Delete</a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="8" class="text-center text-muted py-4">No timetables created yet.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

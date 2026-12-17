@@ -1,0 +1,56 @@
+:root {
+    --sidebar-bg: #1e293b;
+    --sidebar-hover: #334155;
+    --accent-color: #2563eb;
+}
+
+body {
+    background-color: #f8fafc;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.navbar-brand {
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+.card {
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.table-timetable th,
+.table-timetable td {
+    vertical-align: middle;
+    min-width: 130px;
+}
+
+.slot-card {
+    border-left: 4px solid #2563eb;
+    background-color: #eff6ff;
+    border-radius: 0.375rem;
+    padding: 0.4rem 0.5rem;
+    font-size: 0.82rem;
+}
+
+.slot-card.slot-lab {
+    border-left-color: #059669;
+    background-color: #ecfdf5;
+}
+
+.slot-card.slot-tutorial {
+    border-left-color: #d97706;
+    background-color: #fffbeb;
+}
+
+.slot-card.slot-locked {
+    border-left-color: #7c3aed;
+}
+
+.break-row td {
+    background-color: #f1f5f9;
+    color: #64748b;
+    font-weight: 600;
+    text-align: center;
+    font-size: 0.82rem;
+}

@@ -1,0 +1,78 @@
+{% extends "scheduler/base.html" %}
+{% block title %}Constraints | College Timetable Generator{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <div>
+        <h2 class="fw-bold mb-0">Scheduling Constraints</h2>
+        <p class="text-muted small mb-0">Configure hard rules and weighted soft preferences for the solver</p>
+    </div>
+    <div class="d-flex gap-2">
+        <form method="get" class="d-flex gap-2">
+            <input type="text" name="q" value="{{ query }}" class="form-control form-control-sm" placeholder="Search constraints...">
+            <button type="submit" class="btn btn-sm btn-outline-secondary">Search</button>
+        </form>
+        <a href="{% url 'constraint_create' %}" class="btn btn-sm btn-primary">
+            <i class="bi bi-plus-lg me-1"></i>Add Constraint
+        </a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Name</th>
+                        <th>Type</th>
+                        <th>Target</th>
+                        <th>Value</th>
+                        <th>Mode</th>
+                        <th>Weight</th>
+                        <th>Status</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for c in constraints %}
+                    <tr class="{% if not c.enabled %}table-secondary text-muted{% endif %}">
+                        <td class="fw-semibold">{{ c.name }}</td>
+                        <td>{{ c.get_constraint_type_display }}</td>
+                        <td>{{ c.target_display }}</td>
+                        <td><code>{{ c.value|default:"-" }}</code></td>
+                        <td>
+                            {% if c.is_hard %}
+                                <span class="badge bg-danger">Hard</span>
+                            {% else %}
+                                <span class="badge bg-info text-dark">Soft</span>
+                            {% endif %}
+                        </td>
+                        <td>{% if c.is_hard %}-{% else %}{{ c.weight }}{% endif %}</td>
+                        <td>
+                            <form method="post" action="{% url 'constraint_toggle' c.id %}" class="d-inline">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sm {% if c.enabled %}btn-success{% else %}btn-outline-secondary{% endif %}">
+                                    {% if c.enabled %}Enabled{% else %}Disabled{% endif %}
+                                </button>
+                            </form>
+                        </td>
+                        <td class="text-end text-nowrap">
+                            <a href="{% url 'constraint_edit' c.id %}" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-pencil"></i> Edit
+                            </a>
+                            <a href="{% url 'constraint_delete' c.id %}" class="btn btn-sm btn-outline-danger">
+                                <i class="bi bi-trash"></i> Delete
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="8" class="text-center text-muted py-4">No constraints configured yet.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "scheduler/base.html" %}
+{% block title %}Delete {{ verbose_name }} | College Timetable Generator{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card border-danger">
+            <div class="card-header bg-danger text-white">
+                <h5 class="mb-0">Confirm Deletion</h5>
+            </div>
+            <div class="card-body">
+                <p>Are you sure you want to delete <strong>{{ obj }}</strong>?</p>
+                <p class="text-muted small">This action cannot be undone and may cascade to related records.</p>
+                <form method="post" class="d-flex justify-content-end gap-2">
+                    {% csrf_token %}
+                    <a href="{% url 'crud_list' entity %}" class="btn btn-outline-secondary">Cancel</a>
+                    <button type="submit" class="btn btn-danger">Delete</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
